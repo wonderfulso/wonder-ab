@@ -37,9 +37,9 @@ test('goal has instance relationship', function () {
         'goal' => 'click',
     ]);
 
-    expect($goal->instance())->not->toBeNull();
-    expect($goal->instance()->first())->toBeInstanceOf(Instance::class);
-    expect($goal->instance()->first()->id)->toBe($instance->id);
+    expect($goal->instanceRelation())->not->toBeNull();
+    expect($goal->instanceRelation()->first())->toBeInstanceOf(Instance::class);
+    expect($goal->instanceRelation()->first()->id)->toBe($instance->id);
 });
 
 test('goal value can be numeric', function () {

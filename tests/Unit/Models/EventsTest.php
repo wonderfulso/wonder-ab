@@ -33,9 +33,9 @@ test('event has instance relationship', function () {
         'value' => 'a',
     ]);
 
-    expect($event->instance())->not->toBeNull();
-    expect($event->instance()->first())->toBeInstanceOf(Instance::class);
-    expect($event->instance()->first()->id)->toBe($instance->id);
+    expect($event->instanceRelation())->not->toBeNull();
+    expect($event->instanceRelation()->first())->toBeInstanceOf(Instance::class);
+    expect($event->instanceRelation()->first()->id)->toBe($instance->id);
 });
 
 test('event has experiment relationship', function () {

@@ -7,6 +7,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Wonderfulso\WonderAb\Analytics\AnalyticsManager;
 use Wonderfulso\WonderAb\Models\Events;
@@ -29,6 +30,8 @@ class WonderAb
 
     /**
      * Cached events for the current instance
+     *
+     * @var \Illuminate\Database\Eloquent\Collection<int, Events>|array<Events>
      */
     protected static $events = [];
 
@@ -42,6 +45,8 @@ class WonderAb
     protected ?string $fired = null;
 
     protected ?string $goal = null;
+
+    protected bool $usesOutputBuffering = false;
 
     /**
      * Initialize user session for A/B testing
@@ -159,7 +164,7 @@ class WonderAb
                         }
                     } catch (\Exception $e) {
                         // Log but don't fail
-                        \Log::warning('Failed to send experiment to analytics', [
+                        Log::warning('Failed to send experiment to analytics', [
                             'error' => $e->getMessage(),
                         ]);
                     }
@@ -198,7 +203,7 @@ class WonderAb
     {
         $this->goal = $goal;
 
-        if (ob_get_level()) {
+        if ($this->usesOutputBuffering && ob_get_level()) {
             ob_end_clean();
         }
 
@@ -254,7 +259,7 @@ class WonderAb
             $analytics = app(AnalyticsManager::class);
             $analytics->trackGoal($goal, self::$session->instance, $value);
         } catch (\Exception $e) {
-            \Log::warning('Failed to send goal to analytics', [
+            Log::warning('Failed to send goal to analytics', [
                 'error' => $e->getMessage(),
             ]);
         }
@@ -267,6 +272,8 @@ class WonderAb
      */
     public function condition(string $condition): void
     {
+        $this->usesOutputBuffering = true;
+
         if (count($this->conditions) !== 0) {
             ob_end_clean();
         }
@@ -408,7 +415,7 @@ class WonderAb
             $analytics = app(AnalyticsManager::class);
             $analytics->trackGoal($event, self::$session->instance, $payload);
         } catch (\Exception $e) {
-            \Log::warning('Failed to send custom event to analytics', [
+            Log::warning('Failed to send custom event to analytics', [
                 'error' => $e->getMessage(),
             ]);
         }

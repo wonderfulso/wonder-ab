@@ -14,8 +14,7 @@ use Wonderfulso\WonderAb\Events\Track;
  * @property int $experiments_id
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
- * @property-read Instance|null $instance
- * @property-read Experiments|null $experiment
+ * @property-read string|null $instance_identifier
  */
 class Events extends Model
 {
@@ -23,41 +22,40 @@ class Events extends Model
 
     protected $fillable = ['name', 'value', 'instance_id', 'experiments_id'];
 
-    protected $touches = ['instance'];
+    protected $touches = ['instanceRelation'];
 
-    protected $appends = ['instance'];
+    protected $appends = ['instance_identifier'];
 
-    public static function boot(): void
+    protected static function booted(): void
     {
-        parent::boot();
-        self::created(function ($model) {
+        static::created(function ($model) {
             event(new Track($model));
         });
     }
 
-    public function getInstanceAttribute(): ?string
+    public function getInstanceIdentifierAttribute(): ?string
     {
         /** @var Instance|null $instance */
-        $instance = $this->instance()->first();
+        $instance = $this->instanceRelation()->first();
 
-        return ! empty($instance) ? $instance->instance : null;
+        return $instance?->instance;
     }
 
     public function experiment(): BelongsTo
     {
-        return $this->belongsTo('Wonderfulso\WonderAb\Models\Experiments', 'experiments_id', 'id');
+        return $this->belongsTo(Experiments::class, 'experiments_id', 'id');
     }
 
-    public function instance(): BelongsTo
+    public function instanceRelation(): BelongsTo
     {
-        return $this->belongsTo('Wonderfulso\WonderAb\Models\Instance');
+        return $this->belongsTo(Instance::class, 'instance_id');
     }
 
     public function toExport(): array
     {
         $data = $this->toArray();
         /** @var Instance|null $instanceModel */
-        $instanceModel = $this->instance()->first();
+        $instanceModel = $this->instanceRelation()->first();
         /** @var Experiments|null $experimentModel */
         $experimentModel = $this->experiment()->first();
 

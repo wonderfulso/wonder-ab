@@ -60,7 +60,7 @@ class PlausibleDriver implements AnalyticsDriver
                 'json' => [
                     'domain' => $this->domain,
                     'name' => $name,
-                    'url' => request()->fullUrl() ?? 'https://'.$this->domain,
+                    'url' => request()->fullUrl() ?: 'https://'.$this->domain,
                     'props' => $props,
                 ],
             ]);

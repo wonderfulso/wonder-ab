@@ -19,17 +19,16 @@ class Experiments extends Model
 
     protected $fillable = ['experiment', 'goal'];
 
-    public static function boot(): void
+    protected static function booted(): void
     {
-        parent::boot();
-        self::created(function ($model) {
+        static::created(function ($model) {
             event(new Track($model));
         });
     }
 
     public function events(): HasMany
     {
-        return $this->hasMany('Wonderfulso\WonderAb\Models\Events');
+        return $this->hasMany(Events::class);
     }
 
     public function toExport(): array

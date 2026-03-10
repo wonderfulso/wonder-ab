@@ -13,7 +13,7 @@ use Wonderfulso\WonderAb\Events\Track;
  * @property int $instance_id
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
- * @property-read Instance|null $instance
+ * @property-read string|null $instance_identifier
  */
 class Goal extends Model
 {
@@ -21,40 +21,39 @@ class Goal extends Model
 
     protected $fillable = ['goal', 'value', 'instance_id'];
 
-    protected $appends = ['instance'];
+    protected $appends = ['instance_identifier'];
 
-    public static function boot(): void
+    protected static function booted(): void
     {
-        parent::boot();
-        self::created(function ($model) {
+        static::created(function ($model) {
             event(new Track($model));
         });
     }
 
-    public function getInstanceAttribute(): ?string
+    public function getInstanceIdentifierAttribute(): ?string
     {
         /** @var Instance|null $instanceModel */
-        $instanceModel = $this->instance()->first();
+        $instanceModel = $this->instanceRelation()->first();
 
-        return $instanceModel ? $instanceModel->instance : null;
+        return $instanceModel?->instance;
     }
 
     public function experiment(): BelongsTo
     {
-        return $this->belongsTo('Wonderfulso\WonderAb\Models\Experiment');
+        return $this->belongsTo(Experiments::class);
     }
 
-    public function instance(): BelongsTo
+    public function instanceRelation(): BelongsTo
     {
-        return $this->belongsTo('Wonderfulso\WonderAb\Models\Instance');
+        return $this->belongsTo(Instance::class, 'instance_id');
     }
 
     public function toExport(): array
     {
         $data = $this->toArray();
         /** @var Instance|null $instanceModel */
-        $instanceModel = $this->instance()->first();
-        $data['instance'] = $instanceModel ? $instanceModel->instance : null;
+        $instanceModel = $this->instanceRelation()->first();
+        $data['instance'] = $instanceModel?->instance;
 
         return $data;
     }

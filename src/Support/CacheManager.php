@@ -52,9 +52,11 @@ class CacheManager
             return;
         }
 
-        // If using Redis/Memcached with tags support
-        if (method_exists($this->store, 'tags')) {
-            $this->store->tags([$this->prefix])->flush();
+        // Only tag-based flush if the underlying store supports it (Redis, Memcached)
+        /** @var \Illuminate\Cache\Repository $store */
+        $store = $this->store;
+        if ($store->getStore() instanceof \Illuminate\Cache\TaggableStore) {
+            $store->tags([$this->prefix])->flush();
         }
     }
 
