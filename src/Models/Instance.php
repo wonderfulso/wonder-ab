@@ -26,22 +26,21 @@ class Instance extends Model
         'metadata' => 'array',
     ];
 
-    public static function boot(): void
+    protected static function booted(): void
     {
-        parent::boot();
-        self::creating(function ($model) {
+        static::creating(function ($model) {
             event(new Track($model));
         });
     }
 
     public function events(): HasMany
     {
-        return $this->hasMany('Wonderfulso\WonderAb\Models\Events');
+        return $this->hasMany(Events::class);
     }
 
     public function goals(): HasMany
     {
-        return $this->hasMany('Wonderfulso\WonderAb\Models\Goal');
+        return $this->hasMany(Goal::class);
     }
 
     public function toExport(): array

@@ -54,9 +54,6 @@ class WonderAbServiceProvider extends PackageServiceProvider
             __DIR__.'/../config/wonder-ab.php', 'wonder-ab'
         );
 
-        $this->app->make('Illuminate\Contracts\Http\Kernel')
-            ->prependMiddlewareToGroup('web', WonderAbMiddleware::class);
-
         // Register main service
         $this->app->bind('Ab', WonderAb::class);
 
@@ -75,6 +72,9 @@ class WonderAbServiceProvider extends PackageServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Register middleware via router (compatible with Laravel 11+)
+        $this->app->make('router')->pushMiddlewareToGroup('web', WonderAbMiddleware::class);
 
         // Register API routes
         $this->registerApiRoutes();

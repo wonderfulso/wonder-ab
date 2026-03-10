@@ -4,6 +4,7 @@ namespace Wonderfulso\WonderAb\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class VerifyWebhookSignature
@@ -25,7 +26,7 @@ class VerifyWebhookSignature
         $secret = config('wonder-ab.webhook.secret');
 
         if (empty($secret)) {
-            \Log::error('Wonder AB webhook secret not configured');
+            Log::error('Wonder AB webhook secret not configured');
 
             return response()->json([
                 'success' => false,
@@ -50,7 +51,7 @@ class VerifyWebhookSignature
 
         // Compare signatures (timing-safe comparison)
         if (! hash_equals($expectedSignature, $providedSignature)) {
-            \Log::warning('Wonder AB webhook signature verification failed', [
+            Log::warning('Wonder AB webhook signature verification failed', [
                 'ip' => $request->ip(),
                 'provided' => substr($providedSignature, 0, 10).'...',
             ]);

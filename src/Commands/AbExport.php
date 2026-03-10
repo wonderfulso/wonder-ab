@@ -34,9 +34,9 @@ class AbExport extends Command
             ];
         });
 
-        $goals = Goal::with('instance')->orderBy('created_at')->get()->map(function (Goal $goal) {
+        $goals = Goal::with('instanceRelation')->orderBy('created_at')->get()->map(function (Goal $goal) {
             /** @var Instance|null $instanceModel */
-            $instanceModel = $goal->instance;
+            $instanceModel = $goal->instanceRelation;
 
             return [
                 'goal' => $goal->goal,
@@ -55,9 +55,9 @@ class AbExport extends Command
             ];
         });
 
-        $events = Events::with('instance', 'experiment')->orderBy('created_at')->get()->map(function (Events $event) {
+        $events = Events::with('instanceRelation', 'experiment')->orderBy('created_at')->get()->map(function (Events $event) {
             /** @var Instance|null $instanceModel */
-            $instanceModel = $event->instance;
+            $instanceModel = $event->instanceRelation;
             /** @var Experiments|null $experimentModel */
             $experimentModel = $event->experiment;
 
